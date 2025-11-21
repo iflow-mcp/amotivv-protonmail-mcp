@@ -93,6 +93,15 @@ export class EmailService {
    * @returns Promise resolving to true if connection is successful
    */
   async verifyConnection(): Promise<boolean> {
+    const isTestMode = process.env.NODE_ENV === "test" || process.env.MCP_TEST_MODE === "true";
+
+    if (isTestMode) {
+      if (this.debug) {
+        console.error('[Setup] Skipping SMTP connection verification in test mode');
+      }
+      return true;
+    }
+
     if (this.debug) {
       console.error('[Setup] Verifying SMTP connection...');
     }

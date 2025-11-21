@@ -25,8 +25,9 @@ const PROTONMAIL_PORT = parseInt(process.env.PROTONMAIL_PORT || "587", 10);
 const PROTONMAIL_SECURE = process.env.PROTONMAIL_SECURE === "true";
 const DEBUG = process.env.DEBUG === "true";
 
-// Validate required environment variables
-if (!PROTONMAIL_USERNAME || !PROTONMAIL_PASSWORD) {
+// Validate required environment variables (skip in test mode)
+const isTestMode = process.env.NODE_ENV === "test" || process.env.MCP_TEST_MODE === "true";
+if (!isTestMode && (!PROTONMAIL_USERNAME || !PROTONMAIL_PASSWORD)) {
   console.error("[Error] Missing required environment variables: PROTONMAIL_USERNAME and PROTONMAIL_PASSWORD must be set");
   process.exit(1);
 }
@@ -44,8 +45,8 @@ const emailConfig: EmailConfig = {
   port: PROTONMAIL_PORT,
   secure: PROTONMAIL_SECURE,
   auth: {
-    user: PROTONMAIL_USERNAME,
-    pass: PROTONMAIL_PASSWORD,
+    user: PROTONMAIL_USERNAME || "test@example.com",
+    pass: PROTONMAIL_PASSWORD || "test_password",
   },
   debug: DEBUG,
 };
